@@ -9,6 +9,8 @@ export const totalBata = (record) => Number(record.operator_bata || 0) + Number(
 export const totalAdditional = (record) => (record.additional_expenses || []).reduce((sum, item) => sum + Number(item.amount || 0), 0)
 export const totalDiesel = (record) => Number(record.diesel_amount ?? Number(record.diesel_quantity || 0) * Number(record.diesel_price || 0))
 export const totalExpense = (record) => totalBata(record) + totalDiesel(record) + totalAdditional(record)
+export const receivedMoney = (record) => Number(record.received_money || 0)
+export const profit = (record) => receivedMoney(record) - totalExpense(record)
 export const inRange = (value, from, to) => (!from || value >= from) && (!to || value <= to)
 export const startOfWeek = (date = new Date()) => {
   const result = new Date(date)

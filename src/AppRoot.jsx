@@ -4,7 +4,7 @@ import { ChevronDown, CircleHelp, LogOut, Menu } from 'lucide-react'
 import { AppProvider } from './context/AppContext.jsx'
 import { supabase } from './lib/supabase.js'
 import { LoginPage } from './pages/LoginPage.jsx'
-import { DashboardPage } from './pages/DashboardPage.jsx'
+import { DashboardSummaryPage } from './pages/DashboardSummaryPage.jsx'
 import { ExpenseEntryPage } from './pages/ExpenseEntryPage.jsx'
 import { HistoryPage } from './pages/HistoryPage.jsx'
 import { ReportsPage } from './pages/ReportsPage.jsx'
@@ -72,7 +72,7 @@ function AuthGate() {
           <div className="top-actions"><button className="icon-button help-button" aria-label="Help"><CircleHelp size={18} /></button><span className="top-divider" /><span className="avatar">{user.demo ? 'D' : (user.email?.[0] ?? 'A').toUpperCase()}</span><span className="user-label"><b>{user.demo ? 'Demo Admin' : user.email?.split('@')[0]}</b><small>Administrator</small></span><button className="icon-button" aria-label="Log out" title="Log out" onClick={logout}><LogOut size={17} /></button><ChevronDown className="user-chevron" size={14} /></div>
         </header>
         <div className="page-content"><Routes>
-          <Route path="/" element={<DashboardPage />} /><Route path="/entry" element={<ExpenseEntryPage />} /><Route path="/entry/:id" element={<ExpenseEntryPage />} />
+          <Route path="/" element={<DashboardSummaryPage />} /><Route path="/entry" element={<ExpenseEntryPage />} /><Route path="/entry/:id" element={<ExpenseEntryPage />} />
           <Route path="/history" element={<HistoryPage />} /><Route path="/reports" element={<ReportsPage />} /><Route path="/excavators" element={<ExcavatorsPage />} /><Route path="/settings" element={<SettingsPage />} /><Route path="*" element={<Navigate to="/" replace />} />
         </Routes></div>
       </main>

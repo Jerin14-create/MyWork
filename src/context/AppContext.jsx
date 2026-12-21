@@ -19,12 +19,29 @@ export function AppProvider({ children, remote }) {
       ])
       if (machineResult.error || expenseResult.error) throw machineResult.error || expenseResult.error
       setExcavators(machineResult.data || [])
-      setExpenses((expenseResult.data || []).map((row) => ({ ...row, excavator_name: row.excavators?.name || 'Excavator' })))
+      setExpenses((expenseResult.data || []).map((row) => ({ ...row, excavator_name: row.excavators?.name || row.received_source || 'Other' })))
     } else {
       const savedMachines = JSON.parse(localStorage.getItem('excavators-demo-data') || 'null')
       const savedExpenses = JSON.parse(localStorage.getItem('expenses-demo-data') || 'null')
+      let normalizedExpenses = savedExpenses
+      if (savedExpenses) {
+        normalizedExpenses = savedExpenses.flatMap((row) => {
+          if (row.entry_type) return [row]
+          const received = Number(row.received_money || 0)
+          if (!received) return [{ ...row, entry_type: 'expense', received_money: 0 }]
+          const expenseRow = { ...row, entry_type: 'expense', received_money: 0, additional_expenses: row.additional_expenses || [] }
+          const receivedRow = {
+            id: `received-migrated-${row.id}`, entry_type: 'received', excavator_id: row.excavator_id,
+            excavator_name: row.excavator_name, expense_date: row.expense_date, received_money: received,
+            operator_bata: 0, helper_bata: 0, labour_charges: 0, diesel_quantity: 0, diesel_price: 0,
+            diesel_amount: 0, received_source: row.received_source || '', working_hours: 0, work_location: row.work_location || '', remarks: 'Received money', additional_expenses: [],
+          }
+          return [expenseRow, receivedRow]
+        })
+        localStorage.setItem('expenses-demo-data', JSON.stringify(normalizedExpenses))
+      }
       setExcavators(savedMachines || demoExcavators)
-      setExpenses(savedExpenses || demoExpenses())
+      setExpenses(normalizedExpenses || demoExpenses())
       if (!savedMachines) localStorage.setItem('excavators-demo-data', JSON.stringify(demoExcavators))
       if (!savedExpenses) localStorage.setItem('expenses-demo-data', JSON.stringify(demoExpenses()))
     }
@@ -46,7 +63,7 @@ export function AppProvider({ children, remote }) {
       if (saveError) throw saveError
       await refresh()
     } else {
-      const normalized = { ...value, id: value.id || `demo-${Date.now()}`, excavator_name: machine?.name || 'Excavator' }
+      const normalized = { ...value, id: value.id || `demo-${Date.now()}`, excavator_name: machine?.name || value.received_source || 'Other' }
       const next = value.id ? expenses.map((item) => item.id === value.id ? normalized : item) : [normalized, ...expenses]
       setExpenses(next)
       localStorage.setItem('expenses-demo-data', JSON.stringify(next))
